@@ -1,0 +1,10 @@
+# Exécutable
+simulateur_parking
+
+# Fichiers objets
+*.o
+obj/
+
+# Fichiers temporaires
+*~
+*.swp
