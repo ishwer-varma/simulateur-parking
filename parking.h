@@ -1,16 +1,44 @@
+#ifndef PARKING_H
+#define PARKING_H
+
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdbool.h>
+#include "car.h"  // On inclut car.h pour avoir Direction et Position
 
-void open_barrier(int barrier_id);
-void close_barrier(int barrier_id);
-int is_barrier_open(int barrier_id);
-int is_parking_full();
-int get_available_spaces();
-int get_total_spaces();
-int park_vehicle(int vehicle_id);
-int remove_vehicle(int vehicle_id);
-int is_vehicle_parked(int vehicle_id);
+typedef struct {
+    int IdBarrier;
+    bool IsOpen;
+} Barrier;
 
-int take_ticket(int vehicle_id);
-int pay_for_parking(int vehicle_id, float amount);
-int total_amount_due(int vehicle_id);
+typedef struct {
+    int IdLed;
+    Position *p;
+} Led;
+
+typedef struct {
+    int IdTicket;
+    int Time;
+} Ticket;
+
+typedef struct {
+    Barrier *barrier;
+    double EnterPosition;    /* position de l'entrée */
+    int NumberOfCar;
+    int NumberOfCarPark;
+    int NumberOfPlace;
+    int SpeedOfGame;
+    double MapSize;
+    int Balance;             /* solde du parking */
+} Parking;
+
+void DecreasePlaces(Parking *p);           /* diminuer le nombre de place */
+void IncreasePlaces(Parking *p);           /* augmenter le nombre de place */
+void OpenBarrier(Barrier *b);              /* Ouvre graphiquement la barrière et met la variable open sur true */
+void CloseBarrier(int number_of_barrier);  /* ferme graphiquement la barrière et met la variable open sur false */
+void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
+Ticket* CollectTicket(Car *c);             /* renvoie le ticket de la voiture */
+int CalculateAmount(Ticket *t);            /* Renvoie le prix a payer et affiche le prix sur le lecteur */
+void Payment(Ticket *t, int Price);        /* Récupère l'argent pour le mettre sur le solde du parking, remet le prix du lecteur à 0 et supprime le ticket */
+
+#endif
