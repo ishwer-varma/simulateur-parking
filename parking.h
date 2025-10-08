@@ -9,11 +9,13 @@
 typedef struct {
     int IdBarrier;
     bool IsOpen;
+    char symbol;
 } Barrier;
 
 typedef struct {
     int IdLed;
     Position *p;
+    Color *c;
 } Led;
 
 typedef struct {

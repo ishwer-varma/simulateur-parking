@@ -11,7 +11,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=c99
 
 all:
-	$(CC) $(CFLAGS) -o simulateur_parking main.c
+	$(CC) $(CFLAGS) -o simulateur_parking main.c game.c
 	@echo "Done!"
 
 clean:

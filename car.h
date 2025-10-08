@@ -26,8 +26,8 @@ typedef enum {
 } Color;
 
 typedef struct Car {
-    Direction d;             /* N => Nord, S => Sud, E => EST, O => OUEST */
-    Position p;
+    Direction *d;             /* N => Nord, S => Sud, E => EST, O => OUEST */
+    Position *p;
     int vitesse;             /* Vitesse du véhicule */
     char alignement;         /* 'g'=>gauche ou 'd'=>droite */
     char model;              /* petit, moyen, grand */

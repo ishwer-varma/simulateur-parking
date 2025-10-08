@@ -6,6 +6,7 @@
 
 int main(){
     printf("Démarrage du jeu...\n");
+    printMap("map.txt");
     return 0;
 } 
 
