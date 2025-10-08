@@ -25,12 +25,14 @@ typedef struct {
 
 typedef struct {
     Barrier *barrier;
-    double EnterPosition;    /* position de l'entrée */
+    int EnterPositionX;    /* position de l'entrée */
+    int EnterPositionY;
     int NumberOfCar;
     int NumberOfCarPark;
     int NumberOfPlace;
     int SpeedOfGame;
-    double MapSize;
+    int MapSizeX;
+    int MapSizeY;
     int Balance;             /* solde du parking */
 } Parking;
 
