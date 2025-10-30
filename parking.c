@@ -38,7 +38,7 @@ void openBarrier(Barrier * b){
     
     if(!(b->isOpen)){
         if(b->IdBarrier <=2){
-            for(int y = 2+p->y; y<=p->y;--y){
+            for(int y = 3+p->y; y<=p->y;--y){
                 move(p->x, y);
                 printw(" ");
                 Sleep(500);
@@ -46,7 +46,7 @@ void openBarrier(Barrier * b){
             b->IsOpen = true;
         }
         else if(b->IdBarrier <=4){
-            for(int y = p->y; y<=2+p->y;++y){
+            for(int y = p->y; y<=3+p->y;++y){
                 move(p->x, y);
                 printw(" ");
                 Sleep(500);
