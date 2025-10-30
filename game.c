@@ -17,3 +17,26 @@ void printMap(const char *nom_fichier){
     fclose(f);
 
 } 
+
+void MoveCar(Parking *p,Car *c){
+    switch (*(c->direction))
+    {
+    case UP:
+        c->position->y = c->position->y--;
+        break;
+    case DOWN:
+        c->position->y = c->position->y++;
+        break;
+
+    case LEFT:
+        c->position->x = c->position->x--;
+        break;
+
+    case RIGHT:
+        c->position->x = c->position->x++;
+        break;
+    
+    default:
+        break;
+    }    
+} 
