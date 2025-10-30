@@ -4,12 +4,16 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
-#include "car.h"  // On inclut car.h pour avoir Direction et Position
+#include "car.h"  // On inclut car.h pour avoir Direction
+#include "game.h" //On inclut game.h pour avoir Position
 
 typedef struct {
+    Barrier * next;
+    
     int IdBarrier;
     bool IsOpen;
     char symbol;
+    Position position;
 } Barrier;
 
 typedef struct {
@@ -36,10 +40,10 @@ typedef struct {
     int Balance;             /* solde du parking */
 } Parking;
 
-void DecreasePlaces(Parking *p);           /* diminuer le nombre de place dispo */
-void IncreasePlaces(Parking *p);           /* augmenter le nombre de place dispo */
+void DecreasePlaces(Parking *p);           /* diminuer le nombre de place */
+void IncreasePlaces(Parking *p);           /* augmenter le nombre de place */
 void OpenBarrier(Barrier *b);              /* Ouvre graphiquement la barrière et met la variable open sur true */
-void CloseBarrier(Barrier *b);  /* ferme graphiquement la barrière et met la variable open sur false */
+void CloseBarrier(Barrier *b);  	   	   /* ferme graphiquement la barrière et met la variable open sur false */
 void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
 Ticket* CollectTicket(Car *c);             /* renvoie le ticket de la voiture */
 int CalculateAmount(Ticket *t);            /* Renvoie le prix a payer et affiche le prix sur le lecteur */
