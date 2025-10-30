@@ -5,11 +5,9 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "car.h"  // On inclut car.h pour avoir Direction
-#include "game.h" //On inclut game.h pour avoir Position
 
 typedef struct {
-    Barrier * next;
-    
+    struct Barrier * next;
     int IdBarrier;
     bool IsOpen;
     char symbol;
@@ -48,5 +46,6 @@ void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
 Ticket* CollectTicket(Car *c);             /* renvoie le ticket de la voiture */
 int CalculateAmount(Ticket *t);            /* Renvoie le prix a payer et affiche le prix sur le lecteur */
 void Payment(Ticket *t, int Price);        /* Récupère l'argent pour le mettre sur le solde du parking, remet le prix du lecteur à 0 et supprime le ticket */
+
 
 #endif
