@@ -1,4 +1,5 @@
 #include "game.h"
+#include <stdbool.h>
 #include <stdio.h>
 
 void printMap(const char *nom_fichier){
@@ -18,22 +19,22 @@ void printMap(const char *nom_fichier){
 
 } 
 
-void MoveCar(Parking *p,Car *c){
+void MoveCar(Car *c){
     switch (*(c->direction))
     {
     case UP:
-        c->position->y = c->position->y--;
+        c->position->y--;
         break;
     case DOWN:
-        c->position->y = c->position->y++;
+        c->position->y++;
         break;
 
     case LEFT:
-        c->position->x = c->position->x--;
+        c->position->x--;
         break;
 
     case RIGHT:
-        c->position->x = c->position->x++;
+        c->position->x++;
         break;
     
     default:
@@ -41,6 +42,6 @@ void MoveCar(Parking *p,Car *c){
     }    
 } 
 
-bool IsPark(Parking *p, Car *c){
+bool IsPark(Car *c){
     return c->park;
 } 
