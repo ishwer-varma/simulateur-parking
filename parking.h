@@ -39,7 +39,7 @@ typedef struct {
 void DecreasePlaces(Parking *p);           /* diminuer le nombre de place dispo */
 void IncreasePlaces(Parking *p);           /* augmenter le nombre de place dispo */
 void OpenBarrier(Barrier *b);              /* Ouvre graphiquement la barrière et met la variable open sur true */
-void CloseBarrier(int number_of_barrier);  /* ferme graphiquement la barrière et met la variable open sur false */
+void CloseBarrier(Barrier *b);  /* ferme graphiquement la barrière et met la variable open sur false */
 void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
 Ticket* CollectTicket(Car *c);             /* renvoie le ticket de la voiture */
 int CalculateAmount(Ticket *t);            /* Renvoie le prix a payer et affiche le prix sur le lecteur */
