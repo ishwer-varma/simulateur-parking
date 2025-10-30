@@ -12,7 +12,6 @@ typedef struct {
     
     int IdBarrier;
     bool IsOpen;
-    char symbol;
     Position position;
 } Barrier;
 
@@ -28,7 +27,7 @@ typedef struct {
 } Ticket;
 
 typedef struct {
-    Barrier *barrier;
+    Barrier *firstBarrier;
     int EnterPositionX;    /* position de l'entrée */
     int EnterPositionY;
     int NumberOfCar;
@@ -42,8 +41,9 @@ typedef struct {
 
 void DecreasePlaces(Parking *p);           /* diminuer le nombre de place */
 void IncreasePlaces(Parking *p);           /* augmenter le nombre de place */
+void initBarriers(Barrier firstBarrier)    /* Initialise toutes les barrières avec leur Id, leur position et leur status (fermé) */
 void OpenBarrier(Barrier *b);              /* Ouvre graphiquement la barrière et met la variable open sur true */
-void CloseBarrier(Barrier *b);  	   	   /* ferme graphiquement la barrière et met la variable open sur false */
+void CloseBarrier(Barrier *b);  	   /* ferme graphiquement la barrière et met la variable open sur false */
 void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
 Ticket* CollectTicket(Car *c);             /* renvoie le ticket de la voiture */
 int CalculateAmount(Ticket *t);            /* Renvoie le prix a payer et affiche le prix sur le lecteur */
