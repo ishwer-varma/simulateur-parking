@@ -33,6 +33,7 @@ typedef struct Car {
     char model;              /* petit, moyen, grand */
     Color c;                 /* Couleur de la voiture à utiliser lors de l'affichage */
     char etat;               /* État du véhicule : '1' => actif et '0' => inactif */
+    bool park;               /* Voiture garé ? */
     unsigned long int tps;   /* pour stocker le temps passé dans le parking */
     struct Car *NXT;         /* Pointeur vers une prochaine voiture, nécessaire pour la liste chaînée */
 } Car;

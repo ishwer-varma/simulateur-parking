@@ -40,3 +40,7 @@ void MoveCar(Parking *p,Car *c){
         break;
     }    
 } 
+
+bool IsPark(Parking *p, Car *c){
+    return c->park;
+} 
