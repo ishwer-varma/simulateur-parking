@@ -45,3 +45,7 @@ void MoveCar(Car *c){
 bool IsPark(Car *c){
     return c->park;
 } 
+
+bool IsFree(PlaceParking *p) {
+    return p->IsFree;
+}

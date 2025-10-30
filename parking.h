@@ -27,7 +27,7 @@ typedef struct {
 
 typedef struct{
     Position *pos;
-    bool IsOccuped;
+    bool IsFree;
     Led *led;
 } PlaceParking;
 
