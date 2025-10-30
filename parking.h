@@ -16,7 +16,7 @@ typedef struct {
 
 typedef struct {
     int IdLed;
-    Position *p;
+    Position *pos;
     Color *c;
 } Led;
 
@@ -24,6 +24,12 @@ typedef struct {
     int IdTicket;
     int Time;
 } Ticket;
+
+typedef struct{
+    Position *pos;
+    bool IsOccuped;
+    Led *led;
+} PlaceParking;
 
 typedef struct {
     Barrier *barrier;
@@ -36,10 +42,12 @@ typedef struct {
     int MapSizeX;
     int MapSizeY;
     int Balance;             /* solde du parking */
+    PlaceParking *TabParking; /* tableau qui represente toutes les places de parking*/ 
 } Parking;
 
 void DecreasePlaces(Parking *p);           /* diminuer le nombre de place */
 void IncreasePlaces(Parking *p);           /* augmenter le nombre de place */
+bool NoPlace(Parking *p);                  /* vérifie s'il reste au moins une place de libre*/ 
 void OpenBarrier(Barrier *b);              /* Ouvre graphiquement la barrière et met la variable open sur true */
 void CloseBarrier(Barrier *b);  	   	   /* ferme graphiquement la barrière et met la variable open sur false */
 void ChangeLed(Parking *p, Led *l);        /* changer la couleur de la led */
