@@ -30,8 +30,8 @@ typedef struct {
 /* FAIRE UNE FONCTION GENERATE MAP */
 
 void printMap(const char *nom_fichier);
-void MoveCar(Parking *p, Car *c);        /* Fait avancer la voiture d'une case vers sa direction */
-bool IsPark(Parking *p, Car *c);         /* Vérifie si la voiture est sur une place de parking */
+void MoveCar(Car *c);        /* Fait avancer la voiture d'une case vers sa direction */
+bool IsPark(Car *c);         /* Vérifie si la voiture est sur une place de parking */
 bool IsFree(Parking *p);                 /* Vérifie si une place est libre */
 double NearestPlace(Parking *p, Car *c); /* Cherche la place la plus proche de la voiture et renvoie les coordonnées */
 Road* PathSquare(Parking *p);            /* Algo qui calcule la succession de case et de direction la plus courte pour aller jusqu'à la place et renvoie un chemin */
