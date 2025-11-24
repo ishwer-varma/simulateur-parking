@@ -43,5 +43,6 @@ Car* GenerateCar();
 
 /* Supprime une voiture en mémoire et graphiquement */
 void RemoveCar(Car* c);
+void MoveCar(Car *c);        /* Fait avancer la voiture d'une case vers sa direction */
 
 #endif

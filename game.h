@@ -7,6 +7,9 @@
 #include "car.h"      // Pour avoir Direction, Position, Car
 #include "parking.h"  // Pour avoir Parking
 
+const int START_X = 37;  /* Position de départ en X */
+const int START_Y = 109;  /* Position de départ en Y */
+
 typedef struct{
     Led * led;
     char mur;
@@ -30,7 +33,6 @@ typedef struct {
 /* FAIRE UNE FONCTION GENERATE MAP */
 
 void printMap(const char *nom_fichier);
-void MoveCar(Car *c);        /* Fait avancer la voiture d'une case vers sa direction */
 bool IsPark(Car *c);         /* Vérifie si la voiture est sur une place de parking */
 bool IsFree(PlaceParking *p);                 /* Vérifie si une place est libre */
 double NearestPlace(Parking *p, Car *c); /* Cherche la place la plus proche de la voiture et renvoie les coordonnées */

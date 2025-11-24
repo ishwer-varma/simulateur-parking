@@ -19,29 +19,6 @@ void printMap(const char *nom_fichier){
 
 } 
 
-void MoveCar(Car *c){
-    switch (*(c->direction))
-    {
-    case UP:
-        c->position->y--;
-        break;
-    case DOWN:
-        c->position->y++;
-        break;
-
-    case LEFT:
-        c->position->x--;
-        break;
-
-    case RIGHT:
-        c->position->x++;
-        break;
-    
-    default:
-        break;
-    }    
-} 
-
 bool IsPark(Car *c){
     return c->park;
 } 
