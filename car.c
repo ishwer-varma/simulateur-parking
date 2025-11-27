@@ -2,29 +2,79 @@
 #include "game.h" 
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h> 
 
-void MoveCar(Car *c){
-    switch (*(c->direction))
-    {
-    case UP:
-        c->position->y--;
-        break;
-    case DOWN:
-        c->position->y++;
-        break;
+#define LONGUEUR 5 
+#define LARGEUR 3
 
-    case LEFT:
-        c->position->x--;
-        break;
+bool EstTraversable(char c) {
+    return (c == ' ');
+}
 
-    case RIGHT:
-        c->position->x++;
-        break;
-    
-    default:
-        break;
-    }    
-} 
+void MoveCar(Car *c, BufferMap *map){
+    int nextX = c->position->x;
+    int nextY = c->position->y;
+    int currentW, currentH; 
+
+    // 1. DÉFINIR LA TAILLE SELON LA DIRECTION
+    // Si on va en haut ou en bas, on inverse largeur et longueur
+    if (*(c->direction) == UP || *(c->direction) == DOWN) {
+        currentW = LARGEUR; // 3
+        currentH = LONGUEUR; // 5
+    } else {
+        currentW = LONGUEUR; // 5
+        currentH = LARGEUR; // 3
+    }
+
+    // 2. PRÉDICTION DU MOUVEMENT
+    switch (*(c->direction)) {
+        case UP:    nextY--; break;
+        case DOWN:  nextY++; break;
+        case LEFT:  nextX--; break;
+        case RIGHT: nextX++; break;
+        default: break;
+    }
+
+    bool collision = false;
+
+    // 3. DÉTECTION COLLISION
+    switch (*(c->direction)) {
+        case UP:
+            for(int i = 0; i < currentW; i++) {
+                if (!EstTraversable(map->grid[nextY][nextX + i])) collision = true;
+            }
+            break;
+
+        case DOWN:
+            for(int i = 0; i < currentW; i++) {
+                if (!EstTraversable(map->grid[nextY + currentH - 1][nextX + i])) collision = true;
+            }
+            break;
+
+        case LEFT:
+            for(int i = 0; i < currentH; i++) {
+                if (!EstTraversable(map->grid[nextY + i][nextX])) collision = true;
+            }
+            break;
+
+        case RIGHT:
+            for(int i = 0; i < currentH; i++) {
+                if (!EstTraversable(map->grid[nextY + i][nextX + currentW - 1])) collision = true;
+            }
+            break;
+    }
+
+    // 4. APPLICATION
+    if (collision) {
+        // Changement de direction aléatoire pour tester
+        Direction newDir;
+        do { newDir = (Direction)(rand() % 4); } while (newDir == *(c->direction));
+        *(c->direction) = newDir;
+    } else {
+        c->position->x = nextX;
+        c->position->y = nextY;
+    }
+}
 
 Car* GenerateCar(){
     Car* newCar = (Car*)malloc(sizeof(Car));
