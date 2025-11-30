@@ -4,17 +4,23 @@
 #include <stdio.h>
 #include <stdlib.h> 
 
-#define LONGUEUR 5 
-#define LARGEUR 3
+#define LONGUEUR 4
+#define LARGEUR 1
 
 bool EstTraversable(char c) {
-    return (c == ' ');
+    return (c == ' ' || c == 'P');
+}
+
+bool EstPlaceParking(char c) {
+    return (c == 'P');
 }
 
 void MoveCar(Car *c, BufferMap *map){
     int nextX = c->position->x;
     int nextY = c->position->y;
     int currentW, currentH; 
+    printf("Déplacement de la voiture à (%d, %d) vers ", nextX, nextY);
+    printf("la case suivante est un '%c'\n", map->grid[nextY][nextX]);
 
     // 1. DÉFINIR LA TAILLE SELON LA DIRECTION
     // Si on va en haut ou en bas, on inverse largeur et longueur
@@ -33,6 +39,42 @@ void MoveCar(Car *c, BufferMap *map){
         case LEFT:  nextX--; break;
         case RIGHT: nextX++; break;
         default: break;
+    }
+
+    int checkX = nextX;
+    int checkY = nextY;
+
+    switch (*(c->direction)) {
+        case UP:    
+            // Le devant est en haut (checkX, checkY est déjà bon)
+            break; 
+        case DOWN:  
+            // Le devant est en bas
+            checkY = nextY + currentH - 1; 
+            break;
+        case LEFT:  
+            // Le devant est à gauche (checkX, checkY est déjà bon)
+            break; 
+        case RIGHT: 
+            // Le devant est à droite
+            checkX = nextX + currentW - 1; 
+            break;
+    }
+
+    // DEBUG : On regarde ce que voit le pare-chocs
+    // printf("Pare-chocs voit : '%c' en (%d, %d)\n", map->grid[checkY][checkX], checkX, checkY);
+
+    // Si le pare-chocs touche un P
+    if (EstPlaceParking(map->grid[checkY][checkX])) {
+        
+        // 1. On avance
+        c->position->x = nextX;
+        c->position->y = nextY;
+
+        // 2. On se gare
+        c->park = true;
+        c->etat = '0'; 
+        return; 
     }
 
     bool collision = false;

@@ -18,6 +18,10 @@
 #define CAR_H_MAX 5
 #define CAR_W_MAX 10
 
+#define BARRIERE_Y 1         // 2ème ligne du fichier
+#define BARRIERE_X_GAUCHE 0  // Le premier #
+#define BARRIERE_X_DROITE 7
+
 // Structure simple pour stocker une coordonnée dans la file d'attente
 typedef struct {
     int x;
@@ -72,5 +76,7 @@ BufferMap charger_map(const char *nom_fichier);
 void rendre_frame(BufferMap *mapDeBase, Car *c, Sprite *visuelVoiture);
 Sprite charger_sprite(const char *filename);
 void fixer_voiture_sur_map(BufferMap *map, Car *c, Sprite *s);
+void InitParkingAuto(Parking *p, BufferMap *map); 
+void GererBarriere(BufferMap *map, bool ouvrir);
 
 #endif
