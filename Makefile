@@ -1,23 +1,38 @@
-# Compilateur
-CC = gcc
+# Default Raylib path (User might need to change this if not installed globally)
+# On Linux, we prefer pkg-config
+PKG_CONFIG ?= pkg-config
 
-# Options de compilation
-CFLAGS = -Wall -Wextra -std=c99
-
-# Nom de l'exécutable
-TARGET = simulateur_parking
+# Check if raylib is available via pkg-config
+HAS_RAYLIB := $(shell $(PKG_CONFIG) --exists raylib && echo yes)
 
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99
+CFLAGS = -Wall -std=c99 -Iinclude
+# LDFLAGS = -Llib # Do not include local lib by default as it contains Windows binaries
 
-all:
-	$(CC) $(CFLAGS) -o simulateur_parking main.c game.c car.c -lm
-	@echo "Done!"
+ifeq ($(HAS_RAYLIB),yes)
+    CFLAGS += $(shell $(PKG_CONFIG) --cflags raylib)
+    LDFLAGS += $(shell $(PKG_CONFIG) --libs raylib)
+else
+    # Fallback to default or user-provided path if pkg-config fails
+    # Assuming standard install might be in /usr/local or similar if not in pkg-config
+    # Or user can set RAYLIB_PATH
+    RAYLIB_PATH ?= /usr/local
+    CFLAGS += -I$(RAYLIB_PATH)/include
+    LDFLAGS += -L$(RAYLIB_PATH)/lib -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+endif
+
+SRC = src/main.c src/simulation.c src/render.c
+OBJ = $(SRC:.c=.o)
+TARGET = parking_sim
+
+all: $(TARGET)
+
+$(TARGET): $(OBJ)
+	$(CC) -o $@ $^ $(LDFLAGS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f simulateur_parking
+	rm -f src/*.o $(TARGET)
 
-run: all
-	./simulateur_parking
-
-.PHONY: all clean run

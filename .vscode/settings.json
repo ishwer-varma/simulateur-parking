@@ -1,5 +1,6 @@
 {
     "files.associations": {
-        "parking.h": "c"
+        "parking.h": "c",
+        "string.h": "c"
     }
 }
