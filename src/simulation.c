@@ -136,7 +136,7 @@ void InitSimulation(Parking* p, int mode) {
         int col = i % cols;
         
         float x = 200 + col * 80;
-        float y = (row == 0) ? 200 : 550;
+        float y = (row == 0) ? 150 : 550; //pour monter la ligne du haut il faut diminuer y, donc 150 pour la ligne du haut et 550 pour la ligne du bas
         
         p->spots[i].position = (Vector2){ x, y };
         p->spots[i].debugColor = GREEN;
