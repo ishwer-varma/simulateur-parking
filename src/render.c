@@ -2,40 +2,40 @@
 #include <stdio.h>
 
 void DrawParkingLot(Parking* p) {
-    // 1. Background (Asphalt)
+    // 1. Fond (Asphalte)
     ClearBackground(GRAY);
     
-    // Draw Entry/Exit roads
-    DrawRectangle(0, 350, 200, 100, DARKGRAY); // Entry Road
-    DrawRectangle(1000, 350, 200, 100, DARKGRAY); // Exit Road
-    DrawRectangle(200, 150, 800, 500, DARKGRAY); // Main Lot Area
+    // Dessiner les routes d'entrée/sortie
+    DrawRectangle(0, 350, 200, 100, DARKGRAY); // Route d'entrée
+    DrawRectangle(1000, 350, 200, 100, DARKGRAY); // Route de sortie
+    DrawRectangle(200, 150, 800, 500, DARKGRAY); // Zone principale du parking
     
-    // 2. Spots
+    // 2. Places
     for (int i = 0; i < p->spotCount; i++) {
         Spot s = p->spots[i];
         Color c = s.occupied ? RED : GREEN;
-        if (s.occupied) c = Fade(RED, 0.5f); // Dim if occupied, car will cover it
+        if (s.occupied) c = Fade(RED, 0.5f); // Assombrir si occupé, la voiture le couvrira
         
         DrawRectangleLines(s.position.x, s.position.y, SPOT_WIDTH, SPOT_HEIGHT, WHITE);
-        // Small indicator light
+        // Petit voyant lumineux
         DrawCircle(s.position.x + SPOT_WIDTH/2, s.position.y + 10, 5, c);
         
-        // Number
+        // Numéro
         char num[8];
         snprintf(num, sizeof(num), "%d", s.id + 1);
         DrawText(num, s.position.x + 20, s.position.y + 40, 20, LIGHTGRAY);
     }
     
-    // 3. Barriers (Sliding Gates with Masking)
+    // 3. Barrières (Portes coulissantes avec masquage)
     
-    // --- Entry Barrier ---
+    // --- Barrière d'entrée ---
     {
         Vector2 pos = p->entryBarrier.position; // {100, 400}
         
-        // Calculate Slide (0.0 = Closed, 100.0 = Open)
+        // Calcul du glissement (0.0 = Fermé, 100.0 = Ouvert)
         float openPct = 0.0f;
         if (p->entryBarrier.isOpen) {
-            // Animate over 0.5s
+            // Animation sur 0.5s
             float openTime = BARRIER_TIME - p->entryBarrier.toggleTimer;
             openPct = openTime / 0.5f; 
             if (openPct > 1.0f) openPct = 1.0f;
@@ -43,28 +43,28 @@ void DrawParkingLot(Parking* p) {
         }
         float slideOffset = openPct * 100.0f;
         
-        // 1. Draw Gate (The Moving Part)
-        // Base Position: Centered on Road (Y=350 to 450)
-        // Slide moves it UP (Negative Y)
+        // 1. Dessiner la porte (La partie mobile)
+        // Position de base : Centré sur la route (Y=350 à 450)
+        // Le glissement le déplace vers le HAUT (Y négatif)
         float gateY = (pos.y - 50) - slideOffset; 
         
         DrawRectangle(pos.x - 5, gateY, 10, 100, DARKGRAY);
-        // Red Dots (Lights)
+        // Points rouges (Lumières)
         for(int i=10; i<100; i+=20) {
             DrawRectangle(pos.x - 5, gateY + i, 10, 10, RED);
         }
         
-        // 2. Draw Housing/Wall (The Mask) - Drawn ON TOP
-        // Position: Above the road (Y=250 to 350)
-        // This covers the gate when it slides up
-        DrawRectangle(pos.x - 15, pos.y - 150, 30, 100, LIGHTGRAY); // Wall body
-        DrawRectangleLines(pos.x - 15, pos.y - 150, 30, 100, DARKGRAY); // Outline
+        // 2. Dessiner le boîtier/mur (Le masque) - Dessiné AU-DESSUS
+        // Position : Au-dessus de la route (Y=250 à 350)
+        // Cela couvre la porte lorsqu'elle glisse vers le haut
+        DrawRectangle(pos.x - 15, pos.y - 150, 30, 100, LIGHTGRAY); // Corps du mur
+        DrawRectangleLines(pos.x - 15, pos.y - 150, 30, 100, DARKGRAY); // Contour
         
-        // Draw "Ground" line for the wall
+        // Dessiner la ligne de "Sol" pour le mur
         DrawLine(pos.x - 20, pos.y - 50, pos.x + 20, pos.y - 50, BLACK);
     }
 
-    // --- Exit Barrier ---
+    // --- Barrière de sortie ---
     {
         Vector2 pos = p->exitBarrier.position; // {1100, 400}
         
@@ -77,42 +77,45 @@ void DrawParkingLot(Parking* p) {
         }
         float slideOffset = openPct * 100.0f;
         
-        // 1. Gate
+        // 1. Porte
         float gateY = (pos.y - 50) - slideOffset; 
         DrawRectangle(pos.x - 5, gateY, 10, 100, DARKGRAY);
         for(int i=10; i<100; i+=20) {
             DrawRectangle(pos.x - 5, gateY + i, 10, 10, RED);
         }
         
-        // 2. Housing (Mask)
+        // 2. Boîtier (Masque)
         DrawRectangle(pos.x - 15, pos.y - 150, 30, 100, LIGHTGRAY);
         DrawRectangleLines(pos.x - 15, pos.y - 150, 30, 100, DARKGRAY);
         DrawLine(pos.x - 20, pos.y - 50, pos.x + 20, pos.y - 50, BLACK);
     }
 
-    // 4. Vehicles
+    // 4. Véhicules
     Vehicle* v = p->vehicles;
     while (v) {
-        float w = (v->type == VEHICLE_TRUCK) ? 70 : 50;
-        float h = (v->type == VEHICLE_TRUCK) ? 35 : 30;
+        float w = 50; 
+        float h = 30;
         
-        // Rotate local rect based on dir?
-        // Since we have simple NESW directions, we can just swap w/h
+        if (v->type == VEHICLE_TRUCK) { w = 70; h = 35; }
+        if (v->type == VEHICLE_MOTORCYCLE) { w = 30; h = 15; }
+        
+        // Rotation du rectangle local basé sur la direction ?
+        // Puisque nous avons des directions simples NSEO, nous pouvons juste échanger l/h
         if (v->dir == DIR_NORTH || v->dir == DIR_SOUTH) {
             float temp = w; w = h; h = temp;
         }
         
-        // Draw Shadow
+        // Dessiner l'ombre
         DrawRectangle(v->position.x - w/2 + 5, v->position.y - h/2 + 5, w, h, Fade(BLACK, 0.3f));
-        // Draw Body
+        // Dessiner le corps
         DrawRectangle(v->position.x - w/2, v->position.y - h/2, w, h, v->color);
-        // Draw direction indicator (Headlights) (White rects)
-        // Simplification: Just a bright line on the "front"
+        // Indicateur de direction (Phares) (Rectangles blancs)
+        // Simplification : Juste une ligne brillante à l'"avant"
         switch (v->dir) {
             case DIR_EAST: DrawRectangle(v->position.x + w/2 - 5, v->position.y - h/2 + 2, 5, 5, YELLOW); 
                            DrawRectangle(v->position.x + w/2 - 5, v->position.y + h/2 - 7, 5, 5, YELLOW); break;
             case DIR_WEST: DrawRectangle(v->position.x - w/2, v->position.y - h/2 + 2, 5, 5, RED); 
-                           DrawRectangle(v->position.x - w/2, v->position.y + h/2 - 7, 5, 5, RED); break; // Tail lights actually
+                           DrawRectangle(v->position.x - w/2, v->position.y + h/2 - 7, 5, 5, RED); break; // Feux arrière en fait
             case DIR_SOUTH:DrawRectangle(v->position.x - w/2 + 2, v->position.y + h/2 - 5, 5, 5, YELLOW);
                            DrawRectangle(v->position.x + w/2 - 7, v->position.y + h/2 - 5, 5, 5, YELLOW); break;
             case DIR_NORTH:DrawRectangle(v->position.x - w/2 + 2, v->position.y - h/2, 5, 5, RED);
@@ -160,8 +163,9 @@ void DrawUI(Parking* p) {
             
     DrawText(text, 10, 10, 20, WHITE);
     
-    DrawText("PARKING SIMULATOR 2025", SCREEN_WIDTH - 250, 10, 20, YELLOW);
-    DrawText(p->mode == 0 ? "CHAOS MODE" : "SAFE MODE", SCREEN_WIDTH - 250, 60, 20, RED);
+    DrawText("PARKING SIMULATOR 2025", SCREEN_WIDTH - 300, 10, 20, YELLOW);
+    DrawText("Press M or ESC for Menu", SCREEN_WIDTH - 300, 35, 20, ORANGE);
+    DrawText(p->mode == 0 ? "CHAOS MODE" : "SAFE MODE", SCREEN_WIDTH - 300, 60, 20, RED);
 }
 
 void DrawMenu() {
@@ -169,10 +173,10 @@ void DrawMenu() {
     DrawText("PARKING SIMULATOR 2025", SCREEN_WIDTH/2 - 200, 200, 40, DARKBLUE);
     
     DrawRectangle(SCREEN_WIDTH/2 - 150, 350, 300, 60, GRAY);
-    DrawText("[1] CHAOS MODE", SCREEN_WIDTH/2 - 100, 365, 20, WHITE);
-    DrawText("(Accidents, Traffic Jams)", SCREEN_WIDTH/2 - 100, 385, 10, WHITE);
+    DrawText("[1] SAFE MODE", SCREEN_WIDTH/2 - 100, 365, 20, WHITE);
+    DrawText("(No Accidents, Safe Distance)", SCREEN_WIDTH/2 - 100, 385, 10, WHITE);
     
     DrawRectangle(SCREEN_WIDTH/2 - 150, 450, 300, 60, GRAY);
-    DrawText("[2] SAFE MODE", SCREEN_WIDTH/2 - 100, 465, 20, WHITE);
-    DrawText("(No Accidents, Safe Distance)", SCREEN_WIDTH/2 - 100, 485, 10, WHITE);
+    DrawText("[2] CHAOS MODE", SCREEN_WIDTH/2 - 100, 465, 20, WHITE);
+    DrawText("(Accidents, Traffic Jams)", SCREEN_WIDTH/2 - 100, 485, 10, WHITE);
 }

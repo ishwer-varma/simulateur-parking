@@ -3,16 +3,16 @@
 
 #include "types.h"
 
-// Initialize parking lot map and state
+// Initialiser la carte et l'état du parking
 void InitSimulation(Parking* parking, int mode);
 
-// Update entire simulation logic (movement, states, spawning)
+// Mettre à jour toute la logique de simulation (mouvement, états, spawn)
 void UpdateSimulation(Parking* parking, float dt);
 
-// Helper to spawn a vehicle
+// Aide pour faire apparaître un véhicule
 void SpawnVehicle(Parking* parking);
 
-// Cleanup
+// Nettoyage
 void CloseSimulation(Parking* parking);
 
 #endif // SIMULATION_H

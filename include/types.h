@@ -11,7 +11,7 @@
 #define SPOT_HEIGHT 100
 #define BARRIER_TIME 2.0f
 
-// Using Raylib's Vector2, Color
+// Utilisation de Vector2 et Color de Raylib
 
 typedef enum {
     DIR_NORTH,
@@ -22,7 +22,8 @@ typedef enum {
 
 typedef enum {
     VEHICLE_CAR,
-    VEHICLE_TRUCK
+    VEHICLE_TRUCK,
+    VEHICLE_MOTORCYCLE
 } VehicleType;
 
 typedef enum {
@@ -43,8 +44,8 @@ typedef enum {
 typedef struct Vehicle {
     int id;
     Vector2 position;
-    Vector2 target;     // Next intermediate target
-    int targetSpotId;   // ID of the assigned spot (-1 if none)
+    Vector2 target;     // Prochaine cible intermédiaire
+    int targetSpotId;   // ID de la place assignée (-1 si aucune)
     
     float speed;
     Direction dir;
@@ -52,10 +53,11 @@ typedef struct Vehicle {
     Color color;
     
     VehicleState state;
-    float stateTimer;   // Generic timer for states (waiting, parking time, etc.)
-    float parkDuration; // How long it wants to stay
-    float blockedTimer; // Time spent blocked/stuck
-    bool forceExit;     // If true, ignore collision to exit
+    float stateTimer;   // Timer générique pour les états (attente, temps de stationnement, etc.)
+    float parkDuration; // Durée de stationnement souhaitée
+    float totalDuration; // Durée totale de stationnement pour la tarification
+    float blockedTimer; // Temps passé bloqué/coincé
+    bool forceExit;     // Si vrai, ignore les collisions pour sortir
     
     struct Vehicle* next;
 } Vehicle;
@@ -64,37 +66,35 @@ typedef struct Spot {
     int id;
     Vector2 position;
     bool occupied;
-    int vehicleId; // ID of the car occupying it, -1 if free
-    // Visual debug
-    Color debugColor;
+    int vehicleId; // ID de la voiture occupant le spot, -1 si vide
+    Color debugColor; // Pour le debug (vert libre, rouge occupé)
 } Spot;
 
 typedef struct Barrier {
     Vector2 position;
     bool isOpen;
-    float toggleTimer;
+    float toggleTimer; // timer pour l'ouverture/fermeture
 } Barrier;
 
 typedef struct Parking {
     int width, height;
     
-    // Spots
+    // places de parking
     Spot* spots;
     int spotCount;
     
-    // Logic elements
+    // Barrières
     Barrier entryBarrier;
     Barrier exitBarrier;
     
-    // Stats
+    // Statistiques
     int carsParkedToday;
     float revenue;
     
-    // Linked list of vehicles
-    // Linked list of vehicles
+    // Liste des véhicules
     Vehicle* vehicles;
 
-    // Mode Config
+
     int mode; // 0=CHAOS, 1=SAFE
     float spawnRate;
     float safeDistMult;

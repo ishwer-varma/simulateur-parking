@@ -19,17 +19,18 @@ int main(void) {
         switch(screen) {
             case SCREEN_MENU:
                 if (IsKeyPressed(KEY_ONE)) {
-                    InitSimulation(&parking, 0); // CHAOS
+                    InitSimulation(&parking, 1); // SUR
+
                     screen = SCREEN_GAME;
                 }
                 if (IsKeyPressed(KEY_TWO)) {
-                    InitSimulation(&parking, 1); // SAFE
+                    InitSimulation(&parking, 0); // CHAOS
                     screen = SCREEN_GAME;
                 }
                 break;
                 
             case SCREEN_GAME:
-                if (IsKeyPressed(KEY_M)) {
+                if (IsKeyPressed(KEY_M) || IsKeyPressed(KEY_SEMICOLON) || IsKeyPressed(KEY_ESCAPE)) {
                     CloseSimulation(&parking);
                     screen = SCREEN_MENU;
                 } else {

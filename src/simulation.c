@@ -3,7 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#define SPAWN_RATE 4.0f // Seconds between cars
+#define SPAWN_RATE 4.0f // Secondes entre les voitures
 #define CAR_SPEED 150.0f
 #define PARKING_DURATION 5.0f
 
@@ -67,9 +67,23 @@ Vector2 SimVector2ManhattanMove(Vector2 current, Vector2 target, float maxDist, 
     return target; // on est arrive
 }
 
+float GetVehicleLength(VehicleType type) {
+    switch (type) {
+        case VEHICLE_TRUCK: return 70.0f;
+        case VEHICLE_MOTORCYCLE: return 30.0f;
+        default: return 50.0f; // VEHICLE_CAR (voiture)
+    }
+}
+
 // fonction qui verifie si un vehicule est bloque
-bool IsBlocked(Parking* p, Vehicle* v, float safeDist, Vector2 moveDir) {
-    if (v->forceExit) return false; // si le vehicule force l'exit, il peut passer
+bool IsBlocked(Parking* p, Vehicle* v, Vector2 moveDir) {
+    if (v->forceExit) {
+        // En mode chaos (forceExit), on ignore les collisions sauf si on est proche de la barrière de sortie
+        // pour faire la queue proprement
+        if (SimVector2Distance(v->position, EXIT_GATE) > 200.0f) {
+            return false;
+        }
+    }
     
     Vehicle* other = p->vehicles;
     float dirLen = sqrtf(moveDir.x*moveDir.x + moveDir.y*moveDir.y);
@@ -85,16 +99,23 @@ bool IsBlocked(Parking* p, Vehicle* v, float safeDist, Vector2 moveDir) {
              float dy = other->position.y - v->position.y;
              float dist = sqrtf(dx*dx + dy*dy);
              
-             if (dist < safeDist && dist > 0) {
-                 // on calcule la distance en X
-                 float dot = dx*nx + dy*ny;
-                 
-                 // on calcule la distance laterale
-                 float lateral = fabsf(dx*(-ny) + dy*nx);
-                 
-                 // si le vehicule est en face et dans la meme voie, il est bloque
-                 if (dot > 0 && lateral < 30.0f) {
-                     return true;
+             if (dist > 0) {
+                 // Calculer la distance de sécurité requise entre les deux véhicules
+                 // On prend la moitié de la longueur de chaque véhicule + un facteur de sécurité
+                 float combinedHalfLength = (GetVehicleLength(v->type) + GetVehicleLength(other->type)) / 2.0f;
+                 float safeDist = combinedHalfLength * p->safeDistMult * 1.5f; // x1.5 pour marge extra
+
+                 if (dist < safeDist) {
+                     // on calcule la distance en X
+                     float dot = dx*nx + dy*ny;
+                     
+                     // on calcule la distance laterale
+                     float lateral = fabsf(dx*(-ny) + dy*nx);
+                     
+                     // si le vehicule est en face et dans la meme voie, il est bloque
+                     if (dot > 0 && lateral < 30.0f) {
+                         return true;
+                     }
                  }
              }
         }
@@ -107,8 +128,8 @@ void InitSimulation(Parking* p, int mode) {
     p->mode = mode;
     if (mode == 0) { // CHAOS
         p->spawnRate = 1.0f; 
-        p->safeDistMult = 0.5f; // sert a multiplier la distance de securite
-    } else { // SAFE
+        p->safeDistMult = 1.0f; // sert a multiplier la distance de securite
+    } else { // SUR
         p->spawnRate = 6.0f; 
         p->safeDistMult = 1.5f; 
     }
@@ -152,9 +173,13 @@ void SpawnVehicle(Parking* p) {
     v->dir = DIR_EAST;
     
     
-    v->type = (rand() % 5 == 0) ? VEHICLE_TRUCK : VEHICLE_CAR; // 20% camions
+    int r = rand() % 100;
+    if (r < 20) v->type = VEHICLE_TRUCK;
+    else if (r < 40) v->type = VEHICLE_MOTORCYCLE;
+    else v->type = VEHICLE_CAR; // 60% Voitures, 20% Camions, 20% Motos
     v->color = (Color){ rand()%200+55, rand()%200+55, rand()%200+55, 255 };
     v->parkDuration = PARKING_DURATION + (rand() % 5);
+    v->totalDuration = v->parkDuration;
     
     v->state = STATE_DRIVING_TO_GATE;
     v->stateTimer = 0;
@@ -222,7 +247,7 @@ void UpdateSimulation(Parking* p, float dt) {
                 // Arrête le vehicule plus tôt (40px) pour éviter le contact avec la barrière
                 if (SimVector2Distance(v->position, ENTRY_GATE) < 40) {
                     v->state = STATE_WAITING_GATE;
-                    v->stateTimer = 1.0f; // Taking ticket time
+                    v->stateTimer = 1.0f; // Temps pour prendre le ticket
                     move = false;
                 }
                 break;
@@ -239,14 +264,14 @@ void UpdateSimulation(Parking* p, float dt) {
                     int spotIdx = FindFreeSpot(p, v->position);
                     if (spotIdx != -1) {
                         v->targetSpotId = spotIdx;
-                        p->spots[spotIdx].vehicleId = v->id; // Reserve it
-                        p->spots[spotIdx].debugColor = RED; // Show reserved
+                        p->spots[spotIdx].vehicleId = v->id; // Réserver
+                        p->spots[spotIdx].debugColor = RED; // Afficher réservé
                         
                         // Centre le cible dans le spot
                         v->target = (Vector2){ p->spots[spotIdx].position.x + SPOT_WIDTH/2, p->spots[spotIdx].position.y + SPOT_HEIGHT/2 };
                         
                         v->state = STATE_WAITING_OPEN;
-                        v->stateTimer = 0.5f; // Wait for barrier animation
+                        v->stateTimer = 0.5f; // Attendre l'animation de la barrière
                     } else {
                         // Attend si pas de spot
                         v->state = STATE_WAITING_GATE; 
@@ -264,7 +289,7 @@ void UpdateSimulation(Parking* p, float dt) {
                      // Mais attend, dans la logique d'entrée, le cible était positionné sur le spot
                      // Dans la logique de sortie, le cible est positionné sur EXIT_END
                      
-                     if (v->target.x > 1200) { // Hacky check for Exit
+                     if (v->target.x > 1200) { // Vérification bidouille pour la sortie
                          v->state = STATE_EXITING;
                      } else {
                          v->state = STATE_FINDING_SPOT;
@@ -318,7 +343,13 @@ void UpdateSimulation(Parking* p, float dt) {
                 move = false;
                 v->stateTimer -= dt;
                 if (v->stateTimer <= 0) {
-                    p->revenue += 5.50f; // Prix fixe pour le moment
+                    float rate = 0.0f;
+                    switch(v->type) {
+                        case VEHICLE_MOTORCYCLE: rate = 0.80f; break;
+                        case VEHICLE_CAR: rate = 1.50f; break;
+                        case VEHICLE_TRUCK: rate = 2.50f; break;
+                    }
+                    p->revenue += rate * v->totalDuration;
                     p->exitBarrier.isOpen = true;
                     p->exitBarrier.toggleTimer = BARRIER_TIME;
                     
@@ -362,8 +393,17 @@ void UpdateSimulation(Parking* p, float dt) {
             moveVec.y = expectedPos.y - v->position.y;
 
             // Vérification de la collision
-            float safeDist = ((v->type == VEHICLE_TRUCK) ? 70.0f : 50.0f) * p->safeDistMult;
-             if (!IsBlocked(p, v, safeDist, moveVec)) {
+             bool blocked = IsBlocked(p, v, moveVec);
+             
+             if (blocked && p->mode == 0) { // MODE CHAOS
+                 // Faible chance d'ignorer le freinage (Panne de freins) = ACCIDENT
+                 // 1 chance sur 100 par frame d'ignorer la collision
+                 if (rand() % 100 == 0) {
+                     blocked = false;
+                 }
+             }
+
+             if (!blocked) {
                  v->position = expectedPos;
                  v->blockedTimer = 0; // Pas de collision
             } else {

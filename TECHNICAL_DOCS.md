@@ -110,7 +110,7 @@ typedef struct Vehicle {
     
     float speed;
     Direction dir;
-    VehicleType type;   // CAR ou TRUCK
+    VehicleType type;   // CAR ou TRUCK ou MOTORCYCLE
     Color color;
     
     VehicleState state; // État courant de la FSM
@@ -137,7 +137,7 @@ typedef struct Parking {
 
     int mode;           // 0=CHAOS, 1=SAFE
     float spawnRate;
-    float safeDistMult;
+    float safeDistMult; // Facteur de sécurité pour la distance de sécurité
 } Parking;
 ```
 
