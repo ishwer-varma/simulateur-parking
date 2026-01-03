@@ -284,12 +284,8 @@ void UpdateSimulation(Parking* p, float dt) {
                 v->stateTimer -= dt;
                 move = false;
                 if (v->stateTimer <= 0) {
-                     // Vérifie si on entre ou sort
-                     // Si le cible est EXIT_END, on sort
-                     // Mais attend, dans la logique d'entrée, le cible était positionné sur le spot
-                     // Dans la logique de sortie, le cible est positionné sur EXIT_END
-                     
-                     if (v->target.x > 1200) { // Vérification bidouille pour la sortie
+                     // On vérifie si on entre ou sort
+                     if (v->target.x > 1200) { 
                          v->state = STATE_EXITING;
                      } else {
                          v->state = STATE_FINDING_SPOT;
