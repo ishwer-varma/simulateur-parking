@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 void DrawParkingLot(Parking* p) {
-    // 1. Fond (Asphalte)
+    // 1. Fond
     ClearBackground(GRAY);
     
     // Dessiner les routes d'entrée/sortie
@@ -105,12 +105,11 @@ void DrawParkingLot(Parking* p) {
             float temp = w; w = h; h = temp;
         }
         
-        // Dessiner l'ombre
+        // Dessine l'ombre
         DrawRectangle(v->position.x - w/2 + 5, v->position.y - h/2 + 5, w, h, Fade(BLACK, 0.3f));
-        // Dessiner le corps
+        // Dessine le corps
         DrawRectangle(v->position.x - w/2, v->position.y - h/2, w, h, v->color);
         // Indicateur de direction (Phares) (Rectangles blancs)
-        // Simplification : Juste une ligne brillante à l'"avant"
         switch (v->dir) {
             case DIR_EAST: DrawRectangle(v->position.x + w/2 - 5, v->position.y - h/2 + 2, 5, 5, YELLOW); 
                            DrawRectangle(v->position.x + w/2 - 5, v->position.y + h/2 - 7, 5, 5, YELLOW); break;

@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "simulation.h"
 #include "render.h"
+#include "audio_manager.h"
 #include <time.h>
 #include <stdlib.h>
 
@@ -8,6 +9,7 @@ int main(void) {
     srand(time(NULL));
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "ESIEA - Projet Parking Simulator");
+    InitAudioSystem();
     SetTargetFPS(60);
     
     GameScreen screen = SCREEN_MENU;
@@ -47,9 +49,12 @@ int main(void) {
                 DrawUI(&parking);
             }
         EndDrawing();
+        
+        UpdateAudioSystem();
     }
     
     CloseSimulation(&parking);
+    CloseAudioSystem();
     CloseWindow();
     
     return 0;

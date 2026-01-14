@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <stdio.h>
+#include "audio_manager.h"
 
 #define SPAWN_RATE 4.0f // Secondes entre les voitures
 #define CAR_SPEED 150.0f
@@ -100,7 +101,7 @@ bool IsBlocked(Parking* p, Vehicle* v, Vector2 moveDir) {
              float dist = sqrtf(dx*dx + dy*dy);
              
              if (dist > 0) {
-                 // Calculer la distance de sécurité requise entre les deux véhicules
+                 // Calcule la distance de sécurité requise entre les deux véhicules
                  // On prend la moitié de la longueur de chaque véhicule + un facteur de sécurité
                  float combinedHalfLength = (GetVehicleLength(v->type) + GetVehicleLength(other->type)) / 2.0f;
                  float safeDist = combinedHalfLength * p->safeDistMult * 1.5f; // x1.5 pour marge extra
@@ -257,6 +258,7 @@ void UpdateSimulation(Parking* p, float dt) {
                 v->stateTimer -= dt;
                 if (v->stateTimer <= 0) {
                     // Ouvre la barrière si elle est fermée ou rafraîchit le timer
+                    if (!p->entryBarrier.isOpen) PlaySoundEffect(SFX_BARRIER);
                     p->entryBarrier.isOpen = true;
                     p->entryBarrier.toggleTimer = BARRIER_TIME;
                     
@@ -346,6 +348,8 @@ void UpdateSimulation(Parking* p, float dt) {
                         case VEHICLE_TRUCK: rate = 2.50f; break;
                     }
                     p->revenue += rate * v->totalDuration;
+                    PlaySoundEffect(SFX_MONEY);
+                    if (!p->exitBarrier.isOpen) PlaySoundEffect(SFX_BARRIER);
                     p->exitBarrier.isOpen = true;
                     p->exitBarrier.toggleTimer = BARRIER_TIME;
                     
@@ -403,8 +407,13 @@ void UpdateSimulation(Parking* p, float dt) {
                  v->position = expectedPos;
                  v->blockedTimer = 0; // Pas de collision
             } else {
+                 if (v->blockedTimer == 0 && p->mode == 0) PlaySoundEffect(SFX_CRASH); // Play crash sound on first impact
+                 
                  // Blocage
                  v->blockedTimer += dt;
+                 
+                 // Random honk when stuck
+                 if (rand() % 500 == 0) PlaySoundEffect(SFX_HONK);
                  // Si le véhicule est bloqué, il essaie de trouver un autre chemin
                  float timeout = 3.0f + (v->id % 10) * 1.0f; // timout de 3 secondes 
                  
