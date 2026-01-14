@@ -76,19 +76,19 @@ float GetVehicleLength(VehicleType type) {
     }
 }
 
-// fonction qui verifie si un vehicule est bloque
-bool IsBlocked(Parking* p, Vehicle* v, Vector2 moveDir) {
+// fonction qui verifie si un vehicule est bloque et renvoie le véhicule gênant
+Vehicle* GetBlockingVehicle(Parking* p, Vehicle* v, Vector2 moveDir) {
     if (v->forceExit) {
         // En mode chaos (forceExit), on ignore les collisions sauf si on est proche de la barrière de sortie
         // pour faire la queue proprement
         if (SimVector2Distance(v->position, EXIT_GATE) > 200.0f) {
-            return false;
+            return NULL;
         }
     }
     
     Vehicle* other = p->vehicles;
     float dirLen = sqrtf(moveDir.x*moveDir.x + moveDir.y*moveDir.y);
-    if (dirLen == 0) return false; // si le vehicule ne se deplace pas, il n'est pas bloque
+    if (dirLen == 0) return NULL; // si le vehicule ne se deplace pas, il n'est pas bloque
     
     // on normalise le vecteur de direction
     float nx = moveDir.x / dirLen;
@@ -115,14 +115,14 @@ bool IsBlocked(Parking* p, Vehicle* v, Vector2 moveDir) {
                      
                      // si le vehicule est en face et dans la meme voie, il est bloque
                      if (dot > 0 && lateral < 30.0f) {
-                         return true;
+                         return other;
                      }
                  }
              }
         }
         other = other->next;
     }
-    return false;
+    return NULL;
 }
 
 void InitSimulation(Parking* p, int mode) {
@@ -185,6 +185,7 @@ void SpawnVehicle(Parking* p) {
     v->state = STATE_DRIVING_TO_GATE;
     v->stateTimer = 0;
     v->blockedTimer = 0;
+    v->accidentTimer = 0;
     v->forceExit = false;
     v->targetSpotId = -1;
     
@@ -393,26 +394,47 @@ void UpdateSimulation(Parking* p, float dt) {
             moveVec.y = expectedPos.y - v->position.y;
 
             // Vérification de la collision
-             bool blocked = IsBlocked(p, v, moveVec);
+             Vehicle* blocker = GetBlockingVehicle(p, v, moveVec);
+             bool blocked = (blocker != NULL);
+             bool accident = false;
              
              if (blocked && p->mode == 0) { // MODE CHAOS
-                 // Faible chance d'ignorer le freinage (Panne de freins) = ACCIDENT
-                 // 1 chance sur 100 par frame d'ignorer la collision
-                 if (rand() % 100 == 0) {
+                 // 30 = 30% de chances par frame d'avoir un accident.
+                 int accidentChance = 30; 
+                 
+                 // SAFETY CHECK: Don't crash if we are in entry queue
+                 bool isEntry = (v->state == STATE_DRIVING_TO_GATE || v->state == STATE_WAITING_GATE);
+                 
+                 // SAFETY CHECK: Don't crash if BOTH cars are part of the exit logic
+                 // If I am exiting AND the one blocking me is also exiting -> QUEUE -> SAFE
+                 bool vExit = (v->state == STATE_DRIVING_TO_EXIT || v->state == STATE_PAYING || v->state == STATE_EXITING || v->state == STATE_WAITING_OPEN);
+                 bool bExit = (blocker->state == STATE_DRIVING_TO_EXIT || blocker->state == STATE_PAYING || blocker->state == STATE_EXITING || blocker->state == STATE_WAITING_OPEN);
+                 
+                 if (vExit && bExit) {
+                     accidentChance = 0; // Force safe
+                 }
+                 
+                 if (!isEntry && rand() % 100 < accidentChance) {
                      blocked = false;
+                     accident = true;
                  }
              }
 
              if (!blocked) {
                  v->position = expectedPos;
                  v->blockedTimer = 0; // Pas de collision
+                 if (v->accidentTimer > 0) v->accidentTimer -= dt;
+                 
+                 if (accident) {
+                     PlaySoundEffect(SFX_CRASH);
+                     v->accidentTimer = 0.5f; // Flash rouge pendant 0.5s
+                 }
             } else {
-                 if (v->blockedTimer == 0 && p->mode == 0) PlaySoundEffect(SFX_CRASH); // Play crash sound on first impact
                  
                  // Blocage
                  v->blockedTimer += dt;
                  
-                 // Random honk when stuck
+                 // klaxon aléatoire
                  if (rand() % 500 == 0) PlaySoundEffect(SFX_HONK);
                  // Si le véhicule est bloqué, il essaie de trouver un autre chemin
                  float timeout = 3.0f + (v->id % 10) * 1.0f; // timout de 3 secondes 
@@ -469,6 +491,21 @@ void UpdateSimulation(Parking* p, float dt) {
             prev = v;
             v = v->next;
         }
+    }
+    
+    // Ici on met à jour le son du moteur en fonction du nombre de véhicules en mouvement, plus il y a de véhicules en mouvement, plus le son du moteur est fort
+    if (p->vehicles) {
+        int movingCount = 0;
+        Vehicle* check = p->vehicles;
+        while(check) {
+            if (check->state != STATE_PARKED) movingCount++;
+            check = check->next;
+        }
+        
+        float targetVol = (movingCount > 0) ? 0.5f : 0.0f;
+        SetEngineVolume(targetVol);
+    } else {
+        SetEngineVolume(0.0f);
     }
 }
 

@@ -21,19 +21,32 @@ static ActiveSound sounds[MAX_ACTIVE_SOUNDS]; // Tableau pour gérer plusieurs s
 static AudioStream stream;                    // Flux audio Raylib
 static float *data;                           // Mémoire temporaire pour le mixage
 
+// Engine Sound State
+static float engineVolume = 0.0f;
+static float checkEngineTimer = 0.0f;
+
 void InitAudioSystem() {
     InitAudioDevice();      // Initialise le périphérique audio
     SetMasterVolume(0.5f);  // Volume à 50%
     
-    // Crée un flux audio standard : 44100 Hz, 16 bits, Mono
-    stream = LoadAudioStream(44100, 16, 1);
+    // Initialise tous les slots de son comme inactifs
+    for(int i=0; i<MAX_ACTIVE_SOUNDS; i++) sounds[i].active = false;
+    
+    // Crée un flux audio standard : 48000 Hz, 16 bits, Mono (Standard macOS)
+    SetAudioStreamBufferSizeDefault(4096);
+    stream = LoadAudioStream(48000, 16, 1);
     PlayAudioStream(stream);
     
     // Alloue de la mémoire pour stocker les échantillons de son
     data = (float*)malloc(sizeof(float) * MAX_SAMPLES_PER_UPDATE);
     
-    // Initialise tous les slots de son comme inactifs
-    for(int i=0; i<MAX_ACTIVE_SOUNDS; i++) sounds[i].active = false;
+    // Verify device readiness (optional, useful for debug)
+    if (IsAudioDeviceReady()) {
+        TraceLog(LOG_INFO, "AUDIO: Device initialized successfully.");
+        PlaySoundEffect(SFX_MONEY); // Jingle de démarrage pour confirmer que le son marche
+    } else {
+        TraceLog(LOG_ERROR, "AUDIO: Failed to initialize audio device!");
+    }
 }
 
 void CloseAudioSystem() {
@@ -72,6 +85,12 @@ void PlaySoundEffect(EffectType type) {
             break; // Son lancé, on arrête de chercher un slot
         }
     }
+}
+
+void SetEngineVolume(float volume) {
+    if (volume < 0.0f) volume = 0.0f;
+    if (volume > 1.0f) volume = 1.0f;
+    engineVolume = volume;
 }
 
 // Génère UN SEUL point de son (échantillon) à un instant T
@@ -117,7 +136,7 @@ void UpdateAudioSystem() {
     // Si Raylib a besoin de nouvelles données audio
     if (IsAudioStreamProcessed(stream)) {
         int samplesNeeded = 4096; // On remplit un "paquet" de 4096 échantillons
-        float dt = 1.0f / 44100.0f; // Temps qui s'écoule entre chaque échantillon (très court !)
+        float dt = 1.0f / 48000.0f; // Temps qui s'écoule entre chaque échantillon (48kHz)
         
         // On nettoie le tampon (silence)
         memset(data, 0, sizeof(float) * samplesNeeded);
@@ -128,6 +147,20 @@ void UpdateAudioSystem() {
                 if (sounds[s].active) {
                     data[i] += GenerateSample(&sounds[s], dt);
                 }
+            }
+            
+            // Add continuous engine hum if active
+            if (engineVolume > 0.01f) {
+                // Low frequency rumble (smooth sine wave)
+                // Using a static timer for phase would be better, but we can approximate with i for short bursts
+                // Actually, we need continuous phase to avoid clicking. 
+                // Let's use a simple per-frame phase increment since this runs in a dense loop.
+                static float enginePhase = 0.0f;
+                enginePhase += dt * 60.0f; // 60Hz (Deeper, softer)
+                if (enginePhase > 1.0f) enginePhase -= 1.0f;
+                
+                float engineSample = sinf(2.0f*PI*enginePhase); // Pure sine wave (no sawtooth mix)
+                data[i] += engineSample * engineVolume * 0.2f; // 20% intensity (softer volume)
             }
             // Limiteur : on s'assure que le volume ne dépasse pas le maximum (distorsion)
             if (data[i] > 1.0f) data[i] = 1.0f;

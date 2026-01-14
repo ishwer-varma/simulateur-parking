@@ -57,6 +57,7 @@ typedef struct Vehicle {
     float parkDuration; // Durée de stationnement souhaitée
     float totalDuration; // Durée totale de stationnement pour la tarification
     float blockedTimer; // Temps passé bloqué/coincé
+    float accidentTimer; // Timer pour feedback visuel d'accident
     bool forceExit;     // Si vrai, ignore les collisions pour sortir
     
     struct Vehicle* next;

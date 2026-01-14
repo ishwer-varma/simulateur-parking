@@ -107,8 +107,16 @@ void DrawParkingLot(Parking* p) {
         
         // Dessine l'ombre
         DrawRectangle(v->position.x - w/2 + 5, v->position.y - h/2 + 5, w, h, Fade(BLACK, 0.3f));
+        
+        Color bodyColor = v->color;
+        if (v->accidentTimer > 0) {
+            // Flash rapide pour l'accident
+            int flash = (int)(v->accidentTimer * 20); // 10Hz flash
+            bodyColor = (flash % 2 == 0) ? RED : ORANGE;
+        }
+
         // Dessine le corps
-        DrawRectangle(v->position.x - w/2, v->position.y - h/2, w, h, v->color);
+        DrawRectangle(v->position.x - w/2, v->position.y - h/2, w, h, bodyColor);
         // Indicateur de direction (Phares) (Rectangles blancs)
         switch (v->dir) {
             case DIR_EAST: DrawRectangle(v->position.x + w/2 - 5, v->position.y - h/2 + 2, 5, 5, YELLOW); 
@@ -123,16 +131,21 @@ void DrawParkingLot(Parking* p) {
         
         char status[32];
         const char* stateStr = "";
-        switch(v->state) {
-            case STATE_DRIVING_TO_GATE: stateStr = "ENTRY"; break;
-            case STATE_WAITING_GATE: stateStr = "GATE"; break;
-            case STATE_FINDING_SPOT: stateStr = "PARK"; break;
-            case STATE_PARKING: stateStr = "ALIGN"; break;
-            case STATE_PARKED: stateStr = "WAIT"; break;
-            case STATE_DRIVING_TO_EXIT: stateStr = "LEAVE"; break;
-            case STATE_PAYING: stateStr = "PAY"; break;
-            case STATE_EXITING: stateStr = "BYE"; break;
-            default: stateStr = "?"; break;
+        
+        if (v->accidentTimer > 0) {
+            stateStr = "CRASH!";
+        } else {
+            switch(v->state) {
+                case STATE_DRIVING_TO_GATE: stateStr = "ENTRY"; break;
+                case STATE_WAITING_GATE: stateStr = "GATE"; break;
+                case STATE_FINDING_SPOT: stateStr = "PARK"; break;
+                case STATE_PARKING: stateStr = "ALIGN"; break;
+                case STATE_PARKED: stateStr = "WAIT"; break;
+                case STATE_DRIVING_TO_EXIT: stateStr = "LEAVE"; break;
+                case STATE_PAYING: stateStr = "PAY"; break;
+                case STATE_EXITING: stateStr = "BYE"; break;
+                default: stateStr = "?"; break;
+            }
         }
         
         if (v->state == STATE_PARKED || v->state == STATE_WAITING_GATE || v->state == STATE_PAYING) {

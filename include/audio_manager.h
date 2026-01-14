@@ -12,5 +12,6 @@ void InitAudioSystem();
 void UpdateAudioSystem();
 void CloseAudioSystem();
 void PlaySoundEffect(EffectType type);
+void SetEngineVolume(float volume);
 
 #endif
