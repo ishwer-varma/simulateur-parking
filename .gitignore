@@ -1,10 +1,6 @@
-# Exécutable
-simulateur_parking
-
-# Fichiers objets
+*.exe
 *.o
-obj/
-
-# Fichiers temporaires
-*~
-*.swp
+*.out
+build/
+.vscode/
+.idea/
